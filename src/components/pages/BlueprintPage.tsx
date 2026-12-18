@@ -70,16 +70,6 @@ function FlowExplorer({
   const activeIds = selectedId ? [selectedId] : (step?.highlight ?? []);
   const activeZones = blueprint.participants.filter((p) => activeIds.includes(p.id) && isZone(p));
 
-  // every zone carries a pattern count so badges are visible on the diagram, not only beside it
-  const notes = {
-    ...Object.fromEntries(
-      blueprint.participants
-        .filter((p) => p.patterns?.length)
-        .map((p) => [p.id, `${p.patterns!.length} pattern${p.patterns!.length === 1 ? "" : "s"}`]),
-    ),
-    ...step?.notes,
-  };
-
   const subject = step?.ref ? resolveSubject(step.ref) : undefined;
   const parsed = subject ? parseLanguages(subject.def) : [];
   const active = parsed.find((p) => p.lang === preferredLang) ?? parsed[0];
@@ -87,7 +77,7 @@ function FlowExplorer({
   return (
     <section
       aria-label="Interactive blueprint"
-      className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]"
+      className="grid grid-cols-1 gap-6 items-start xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]"
     >
       <div className="min-w-0 space-y-5 rounded-panel bg-card p-3 shadow-card ring-1 ring-card-outline sm:p-6">
         <div className="overflow-x-auto overflow-y-hidden rounded-card bg-diagram-canvas ring-1 ring-diagram-canvas-outline">
@@ -99,7 +89,7 @@ function FlowExplorer({
               viewBox={blueprint.viewBox}
               highlight={step?.highlight}
               packets={step?.packets}
-              notes={notes}
+              notes={step?.notes}
               selectedId={selectedId}
               onSelect={setSelectedId}
               animationKey={`${flow?.id}:${player.index}`}

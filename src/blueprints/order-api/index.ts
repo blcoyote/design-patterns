@@ -8,16 +8,16 @@ export const blueprint: BlueprintDefinition = {
     "An HTTP service that takes and serves orders, built hexagonally: see which patterns usually sit where.",
   intro:
     "An HTTP service that takes and serves orders, built hexagonally: driving adapters on the left call the core, and the core talks to driven adapters on the right. Follow a request from the client through the zones and see which patterns usually sit where. Placement shifts under other structures such as layered or vertical slice.",
-  viewBox: "0 0 1000 560",
+  viewBox: "0 80 1000 450",
   participants: [
     {
       id: "client",
       label: "Client",
       role: "Outside actor",
       description: "A browser or mobile app that sends HTTP requests to the API.",
-      x: 70,
+      x: 60,
       y: 280,
-      width: 100,
+      width: 90,
     },
     {
       id: "edge",
@@ -25,7 +25,7 @@ export const blueprint: BlueprintDefinition = {
       role: "Driving adapter",
       description:
         "The public entry point: routes, authenticates and shapes traffic per client type.",
-      x: 215,
+      x: 225,
       y: 280,
       width: 110,
       patterns: ["api-gateway", "backend-for-frontend"],
@@ -36,9 +36,9 @@ export const blueprint: BlueprintDefinition = {
       role: "Driving adapter",
       description:
         "Cross-cutting steps around every request: logging, auth checks, validation, timing.",
-      x: 215,
+      x: 225,
       y: 130,
-      width: 110,
+      width: 100,
       patterns: ["middleware", "decorator"],
     },
     {
@@ -46,9 +46,9 @@ export const blueprint: BlueprintDefinition = {
       label: "Controller",
       role: "Driving adapter",
       description: "Translates an HTTP request into a command or query for the application.",
-      x: 360,
+      x: 385,
       y: 130,
-      width: 110,
+      width: 100,
       patterns: ["command", "adapter"],
     },
     {
@@ -57,7 +57,7 @@ export const blueprint: BlueprintDefinition = {
       role: "Core",
       description:
         "Orchestrates a use case: wires dependencies, coordinates the transaction, calls the domain.",
-      x: 500,
+      x: 480,
       y: 280,
       width: 130,
       patterns: ["mediator", "unit-of-work", "dependency-injection"],
@@ -68,7 +68,7 @@ export const blueprint: BlueprintDefinition = {
       role: "Core",
       description:
         "Order rules and state: money, status transitions, pricing, construction of orders.",
-      x: 500,
+      x: 480,
       y: 450,
       width: 130,
       patterns: ["value-object", "state", "strategy", "factory-method", "builder"],
@@ -161,7 +161,7 @@ export const blueprint: BlueprintDefinition = {
       to: "application",
       type: "calls",
       description: "The controller sends a command or query to the application.",
-      bend: 30,
+      bend: -30,
     },
     {
       id: "application-domain",
@@ -213,7 +213,7 @@ export const blueprint: BlueprintDefinition = {
       from: "async",
       to: "broker",
       type: "notifies",
-      label: "outbox relay",
+      label: "relay",
       description: "The outbox relay publishes stored events to the broker.",
     },
     {
@@ -221,7 +221,7 @@ export const blueprint: BlueprintDefinition = {
       from: "broker",
       to: "shipping",
       type: "notifies",
-      label: "inbox consumer",
+      label: "inbox",
       description: "The broker delivers events to the shipping service's inbox consumer.",
       bend: -30,
     },
@@ -441,7 +441,7 @@ export const blueprint: BlueprintDefinition = {
           description:
             "To add delivery status, the handler calls the outbound adapter. Its anti-corruption layer translates the shipping service's own codes and date formats into the order model, so they never leak into the core.",
           highlight: ["application", "outbound", "application-outbound"],
-          packets: [{ relation: "application-outbound", label: "shipment status?" }],
+          packets: [{ relation: "application-outbound", label: "status?" }],
           ref: { kind: "pattern", slug: "anti-corruption-layer", region: "translate" },
           caption:
             "From the Anti-Corruption Layer example (same scenario: shipment status for an order, translated from a legacy system).",

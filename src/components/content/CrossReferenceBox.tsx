@@ -5,6 +5,7 @@ interface Props {
   title: string;
   designPatterns?: ResolvedRef[];
   architectures?: ResolvedRef[];
+  blueprints?: ResolvedRef[];
 }
 
 /**
@@ -13,8 +14,14 @@ interface Props {
  * that reference it back (derived, see `lib/crossRefs`). Ring/tint is deliberately different from
  * `Section` so this reads as a cross-link box, not just another text section.
  */
-export function CrossReferenceBox({ title, designPatterns = [], architectures = [] }: Props) {
-  if (designPatterns.length === 0 && architectures.length === 0) return null;
+export function CrossReferenceBox({
+  title,
+  designPatterns = [],
+  architectures = [],
+  blueprints = [],
+}: Props) {
+  if (designPatterns.length === 0 && architectures.length === 0 && blueprints.length === 0)
+    return null;
 
   return (
     <section className="rounded-panel bg-card shadow-card p-6 ring-1 ring-inset ring-xref/20">
@@ -27,6 +34,7 @@ export function CrossReferenceBox({ title, designPatterns = [], architectures = 
       <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <RefGroup label="Design patterns" refs={designPatterns} />
         <RefGroup label="Architectural patterns" refs={architectures} />
+        <RefGroup label="Seen in blueprints" refs={blueprints} />
       </div>
     </section>
   );

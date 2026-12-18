@@ -13,7 +13,11 @@ import { PatternExplorer } from "@/components/viz/PatternExplorer";
 import { paradigms } from "@/architectures/paradigms";
 import { architectureNeighbours, getArchitecture } from "@/architectures/registry";
 import { comparisonsFor } from "@/comparisons/registry";
-import { architecturesUsedBy, designPatternsUsedBy } from "@/lib/crossRefs";
+import {
+  architecturesUsedBy,
+  blueprintsUsingArchitecture,
+  designPatternsUsedBy,
+} from "@/lib/crossRefs";
 import { usagesOf } from "@/lib/selfUsage";
 import { parseStepParam } from "@/lib/stepParam";
 import { architectureSeoPage } from "@/lib/seoPages";
@@ -58,6 +62,7 @@ export function ArchitecturePage() {
         title={`Commonly used with ${architecture.name}`}
         designPatterns={designPatterns}
         architectures={siblingArchitectures}
+        blueprints={blueprintsUsingArchitecture(architecture.slug)}
       />
 
       <ComparisonTeaser comparisons={comparisons} />

@@ -1,9 +1,11 @@
 // @pattern facade: the only module that imports both registries — pages ask it one question instead of combining two registries themselves
 import { architectures, getArchitecture } from "@/architectures/registry";
+import { blueprints } from "@/blueprints/registry";
 import { paradigms } from "@/architectures/paradigms";
 import { categories } from "@/patterns/categories";
 import { getPattern, patterns } from "@/patterns/registry";
 import type { ArchitectureDefinition } from "@/types/architecture";
+import type { BlueprintDefinition } from "@/types/blueprint";
 import type { SubjectRef } from "@/types/comparison";
 import type { ExplorableDefinition } from "@/types/pattern";
 
@@ -105,3 +107,47 @@ export function resolveSubject(ref: SubjectRef): ResolvedSubject | undefined {
   const architecture = getArchitecture(ref.slug);
   return architecture ? { ...resolveArchitecture(ref.slug)!, def: architecture } : undefined;
 }
+
+/** Resolves a blueprint slug to link-ready data. */
+export function resolveBlueprint(slug: string): ResolvedLink | undefined {
+  const blueprint = blueprints.find((b) => b.slug === slug);
+  return blueprint && toLink(blueprint);
+}
+
+// TODO(blueprint page issue): swap for --color-blueprint once that token exists.
+function toLink(b: BlueprintDefinition): ResolvedLink {
+  return {
+    slug: b.slug,
+    name: b.name,
+    href: `/blueprints/${b.slug}`,
+    color: "var(--color-inverse)",
+  };
+}
+
+/** Pure seam: blueprints that mention a pattern/architecture in a zone's `patterns`, a flow step `ref`,
+ * or (architectures only) `relatedArchitectures`. Blueprints declare, subjects never do. */
+export function blueprintsReferencing(
+  list: BlueprintDefinition[],
+  kind: SubjectRef["kind"],
+  slug: string,
+): BlueprintDefinition[] {
+  return list.filter(
+    (b) =>
+      (kind === "pattern" && b.participants.some((p) => p.patterns?.includes(slug))) ||
+      (kind === "architecture" && b.relatedArchitectures.some((r) => r.slug === slug)) ||
+      b.flows.some((f) => f.steps.some((s) => s.ref?.kind === kind && s.ref.slug === slug)),
+  );
+}
+
+function blueprintRefs(kind: SubjectRef["kind"], slug: string): ResolvedRef[] {
+  return blueprintsReferencing(blueprints, kind, slug).map((b) => {
+    const zones = b.participants.filter((p) => p.patterns?.includes(slug)).map((p) => p.label);
+    return { ...toLink(b), why: zones.length ? `Used in: ${zones.join(", ")}` : b.summary };
+  });
+}
+
+/** Blueprints that use a design pattern (derived; patterns never declare this). */
+export const blueprintsUsing = (patternSlug: string) => blueprintRefs("pattern", patternSlug);
+
+/** Blueprints built on or referencing an architecture (derived). */
+export const blueprintsUsingArchitecture = (slug: string) => blueprintRefs("architecture", slug);

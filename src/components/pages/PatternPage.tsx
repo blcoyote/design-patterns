@@ -11,7 +11,7 @@ import { Section } from "@/components/content/Section";
 import { UsedInThisSite } from "@/components/content/UsedInThisSite";
 import { PatternExplorer } from "@/components/viz/PatternExplorer";
 import { comparisonsFor } from "@/comparisons/registry";
-import { architecturesUsing } from "@/lib/crossRefs";
+import { architecturesUsing, blueprintsUsing } from "@/lib/crossRefs";
 import { usagesOf } from "@/lib/selfUsage";
 import { parseStepParam } from "@/lib/stepParam";
 import { patternSeoPage } from "@/lib/seoPages";
@@ -29,6 +29,7 @@ export function PatternPage() {
   const { prev, next } = neighbours(pattern.slug);
   const related = pattern.related.map(getPattern).filter((p) => p !== undefined);
   const usedByArchitectures = architecturesUsing(pattern.slug);
+  const inBlueprints = blueprintsUsing(pattern.slug);
   const usages = usagesOf(pattern.slug);
   const comparisons = comparisonsFor(pattern.slug);
   const initialStep = parseStepParam(searchParams.get("step"), pattern.steps.length);
@@ -63,10 +64,11 @@ export function PatternPage() {
         markerClass={cat.text}
       />
 
-      {usedByArchitectures.length > 0 && (
+      {(usedByArchitectures.length > 0 || inBlueprints.length > 0) && (
         <CrossReferenceBox
-          title={`Architectural patterns that commonly use ${pattern.name}`}
+          title={`Where ${pattern.name} shows up`}
           architectures={usedByArchitectures}
+          blueprints={inBlueprints}
         />
       )}
 

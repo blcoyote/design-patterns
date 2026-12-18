@@ -86,6 +86,14 @@ describe("validateBlueprint", () => {
     );
   });
 
+  it("flags duplicate relation ids and ids shared with a participant", () => {
+    const rel = valid.relations[0];
+    expect(errorsOf({ ...valid, relations: [rel, rel] })).toContain("duplicate relation");
+    expect(errorsOf({ ...valid, relations: [{ ...rel, id: rel.from }] })).toContain(
+      "also a participant",
+    );
+  });
+
   it("flags relations to unknown participants", () => {
     const bad = { ...valid, relations: [{ ...valid.relations[0], to: "zzz" }] };
     expect(errorsOf(bad)).toContain('"zzz"');

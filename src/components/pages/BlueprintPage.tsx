@@ -63,6 +63,7 @@ function FlowExplorer({
   );
   const player = useStepPlayer(steps.length, durationOf);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const zoneIds = new Set(blueprint.participants.filter(isZone).map((p) => p.id));
   const [preferredLang, setPreferredLang] = useCodeLanguage();
   const step = steps[player.index] ?? null;
 
@@ -91,7 +92,8 @@ function FlowExplorer({
               packets={step?.packets}
               notes={step?.notes}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              // only zones have details to show; clicking an edge or outside actor clears the selection
+              onSelect={(id) => setSelectedId(id && zoneIds.has(id) ? id : null)}
               animationKey={`${flow?.id}:${player.index}`}
               packetSpeed={player.speed}
               ariaLabel={`${blueprint.name} diagram`}

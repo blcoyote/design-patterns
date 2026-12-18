@@ -302,7 +302,8 @@ requests through it as flows. Which patterns sit in which zone is the point.
 A blueprint is pure data (`BlueprintDefinition`, `src/types/blueprint.ts`) and has no code of its own. Each flow step
 can carry a `ref` of `{ kind, slug, region }` that borrows a code region from an existing pattern or architecture
 example; the reference is resolved through `crossRefs.ts`'s `resolveSubject`, so `blueprints/registry.ts` never imports
-either registry. Pattern pages show a derived back-link to every blueprint whose zones list them in `patterns` — the
+either registry. Pattern pages show a derived back-link to every blueprint that lists them in a zone's `patterns` or
+borrows their code in a flow step's `ref` (architecture pages likewise, from `relatedArchitectures` or a `ref`) — the
 pattern data never declares it.
 
 ### Adding a blueprint

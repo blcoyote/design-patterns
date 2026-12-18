@@ -35,7 +35,12 @@ export function validateBlueprint(b: BlueprintDefinition, r: BlueprintResolvers)
     }
   }
 
-  const relationIds = new Set(b.relations.map((rel) => rel.id));
+  const relationIds = new Set<string>();
+  for (const rel of b.relations) {
+    if (relationIds.has(rel.id)) errors.push(`duplicate relation id "${rel.id}"`);
+    if (participantIds.has(rel.id)) errors.push(`relation id "${rel.id}" is also a participant id`);
+    relationIds.add(rel.id);
+  }
   for (const rel of b.relations) {
     for (const end of [rel.from, rel.to]) {
       if (!participantIds.has(end))

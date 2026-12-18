@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { blueprints } from "@/blueprints/registry";
 import { architectures } from "@/architectures/registry";
 import { comparisons } from "@/comparisons/registry";
 import { areaOf } from "@/lib/areas";
@@ -10,6 +11,7 @@ const COUNTS = {
   patterns: { count: patterns.length, unit: "patterns" },
   architecture: { count: architectures.length, unit: "architectures" },
   compare: { count: comparisons.length, unit: "comparisons" },
+  blueprints: { count: blueprints.length, unit: "blueprints" },
 } as const;
 
 export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
@@ -49,9 +51,12 @@ export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
             <span className="sm:hidden">Compare</span>
             <span className="hidden sm:inline">Which should I choose?</span>
           </HeaderLink>
+          <HeaderLink to="/blueprints" active={area === "blueprints"}>
+            Blueprints
+          </HeaderLink>
         </nav>
         <span className="ml-auto hidden font-mono text-xs text-fg-subtle sm:block">
-          {count} {unit}
+          {count} {count === 1 ? unit.slice(0, -1) : unit}
         </span>
         {import.meta.env.DEV && (
           <Link

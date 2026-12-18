@@ -114,13 +114,12 @@ export function resolveBlueprint(slug: string): ResolvedLink | undefined {
   return blueprint && toLink(blueprint);
 }
 
-// TODO(blueprint page issue): swap for --color-blueprint once that token exists.
 function toLink(b: BlueprintDefinition): ResolvedLink {
   return {
     slug: b.slug,
     name: b.name,
     href: `/blueprints/${b.slug}`,
-    color: "var(--color-inverse)",
+    color: "var(--color-blueprint)",
   };
 }
 

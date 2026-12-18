@@ -4,6 +4,8 @@ import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { ArchitectureIndexPage } from "@/components/pages/ArchitectureIndexPage";
 import { ArchitecturePage } from "@/components/pages/ArchitecturePage";
+import { BlueprintIndexPage } from "@/components/pages/BlueprintIndexPage";
+import { BlueprintPage } from "@/components/pages/BlueprintPage";
 import { ComparisonIndexPage } from "@/components/pages/ComparisonIndexPage";
 import { ComparisonPage } from "@/components/pages/ComparisonPage";
 import { HomePage } from "@/components/pages/HomePage";
@@ -47,6 +49,8 @@ export function App() {
             <Route path="/architecture/:slug" element={<ArchitecturePage />} />
             <Route path="/compare" element={<ComparisonIndexPage />} />
             <Route path="/compare/:slug" element={<ComparisonPage />} />
+            <Route path="/blueprints" element={<BlueprintIndexPage />} />
+            <Route path="/blueprints/:slug" element={<BlueprintPage />} />
             {LayoutEditorIndexPage && LayoutEditorPage && (
               <>
                 <Route

@@ -9,7 +9,7 @@
  *   2. Semantic roles: what a colour is *for* (canvas, fg-muted, line, diagram-node, …).
  *      Components use these as utilities (bg-canvas, text-fg-muted, border-line,
  *      fill-diagram-node) and never a palette class or a hex literal.
- *   3. Accents: one pair per category / paradigm (cat-*, paradigm-*).
+ *   3. Accents: one pair per category / paradigm (cat-*, paradigm-*, blueprint).
  *
  * The values in the @theme block are the light theme and live on :root, so they are the
  * default (the app also sets data-theme="light" explicitly). A theme is one more block that
@@ -176,6 +176,9 @@
   --color-paradigm-functional-fg: var(--color-lime-800);
   --color-paradigm-both: var(--color-indigo-600);
   --color-paradigm-both-fg: var(--color-indigo-700);
+
+  --color-blueprint: #2a5d84;
+  --color-blueprint-fg: #2a5d84;
 }
 
 /* Dark theme: Material tonal layers (elevation by lighter surface, no card borders, no
@@ -342,4 +345,7 @@
   --color-paradigm-functional-fg: #cde88f;
   --color-paradigm-both: #a0a8f5;
   --color-paradigm-both-fg: #bcc2f8;
+
+  --color-blueprint: #9ecaff;
+  --color-blueprint-fg: #9ecaff;
 }

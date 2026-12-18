@@ -363,6 +363,129 @@ export const blueprint: BlueprintDefinition = {
         },
       ],
     },
+    {
+      id: "get-order",
+      title: "GET /orders/:id",
+      summary:
+        "A client reads an order: shaped per client at the edge, mapped to a query, answered by a handler that skips the domain, served from the cache or a denormalised read model, optionally enriched with shipping status through a protected outbound call, then returned as 200 OK.",
+      steps: [
+        {
+          title: "Edge shapes the request for this client",
+          description:
+            "The client sends GET /orders/:id. The edge acts as a Backend for Frontend: one backend per client type, so it will shape the order into the page model this client needs rather than a generic payload.",
+          highlight: ["client", "edge", "client-edge"],
+          packets: [{ relation: "client-edge", label: "GET /orders/:id" }],
+          ref: { kind: "pattern", slug: "backend-for-frontend", region: "webBff" },
+          caption:
+            "From the Backend for Frontend example (an account page built from profile, orders and recommendations): in the Order API the same per-client shaping applies to the order response.",
+        },
+        {
+          title: "Middleware chain runs first",
+          description:
+            "The edge forwards the request into the pipeline. The same logging, auth and timing middleware wrap reads as well as writes.",
+          highlight: ["edge", "pipeline", "edge-pipeline"],
+          packets: [{ relation: "edge-pipeline", label: "request" }],
+          ref: { kind: "pattern", slug: "middleware", region: "pipeline" },
+          caption:
+            "From the Middleware example (a report endpoint with logging, auth and cache): in the Order API the chain wraps the order controller.",
+        },
+        {
+          title: "Controller builds a query, not a command",
+          description:
+            "The controller maps the route parameter to a GetOrder query: a request that only reads and changes nothing. HTTP details stop here.",
+          highlight: ["pipeline", "controller", "pipeline-controller"],
+          packets: [{ relation: "pipeline-controller", label: "request" }],
+          ref: { kind: "pattern", slug: "command", region: "command" },
+          caption:
+            "From the Command example (a remote control for a light): the GetOrder query is a request object like a command, but it only reads.",
+        },
+        {
+          title: "Query handler skips the domain",
+          description:
+            "The application routes the query to its one handler. A read has no rules to enforce, so the handler goes straight to persistence and never builds or loads a domain Order.",
+          highlight: ["controller", "application", "controller-application"],
+          packets: [{ relation: "controller-application", label: "GetOrder" }],
+          ref: { kind: "pattern", slug: "mediator", region: "notify" },
+          caption:
+            "From the Mediator example (a dialog with form widgets): in the Order API the mediator routes a query to its handler.",
+        },
+        {
+          title: "Cache-Aside checks the cache first",
+          description:
+            "The handler asks the cache for the order. This trace shows a miss: the handler then loads the order from the database and stores it in the cache. A later request for the same id would be a hit and stop at the cache.",
+          highlight: ["application", "persistence", "application-persistence"],
+          packets: [
+            { relation: "application-persistence", label: "cache get" },
+            { relation: "application-persistence", label: "miss", reverse: true, after: 0 },
+            { relation: "application-persistence", label: "load + cache set", after: 1 },
+          ],
+          ref: { kind: "pattern", slug: "cache-aside", region: "getProduct" },
+          caption:
+            "From the Cache-Aside example (product lookups): in the Order API the cached item is an order view.",
+        },
+        {
+          title: "Read model returns a denormalised view",
+          description:
+            "The load reads a projection: a read model kept up to date from order events, already shaped for display. The query needs no joins and does not touch the write model.",
+          highlight: ["application", "persistence", "application-persistence"],
+          packets: [
+            { relation: "application-persistence", label: "read view" },
+            { relation: "application-persistence", label: "OrderView", reverse: true, after: 0 },
+          ],
+          ref: { kind: "pattern", slug: "projection", region: "viewGet" },
+          caption:
+            "From the Projection example (per-customer order rows built from order events): the same idea, here one denormalised row per order.",
+        },
+        {
+          title: "Anti-Corruption Layer translates shipping status",
+          description:
+            "To add delivery status, the handler calls the outbound adapter. Its anti-corruption layer translates the shipping service's own codes and date formats into the order model, so they never leak into the core.",
+          highlight: ["application", "outbound", "application-outbound"],
+          packets: [{ relation: "application-outbound", label: "shipment status?" }],
+          ref: { kind: "pattern", slug: "anti-corruption-layer", region: "translate" },
+          caption:
+            "From the Anti-Corruption Layer example (same scenario: shipment status for an order, translated from a legacy system).",
+        },
+        {
+          title: "Retry and circuit breaker guard the call",
+          description:
+            "The outbound call to shipping is wrapped in a retry with backoff for transient failures, inside a circuit breaker that stops calling once the service keeps failing. The read is idempotent, so retrying is safe.",
+          highlight: ["outbound", "shipping", "outbound-shipping"],
+          packets: [
+            { relation: "outbound-shipping", label: "GET status" },
+            { relation: "outbound-shipping", label: "status", reverse: true, after: 0 },
+          ],
+          ref: { kind: "pattern", slug: "circuit-breaker", region: "call" },
+          caption:
+            "From the Circuit Breaker example (a remote service that starts failing under load): in the Order API the guarded service is shipping. Retry has its own example (an inventory lookup).",
+        },
+        {
+          title: "200 OK returns to the client",
+          description:
+            "The order view, with shipping status if available, travels back up: application, controller (which maps it to a response DTO), pipeline and edge, where the BFF shapes it for this client.",
+          highlight: [
+            "persistence",
+            "application",
+            "controller",
+            "pipeline",
+            "edge",
+            "client",
+            "application-persistence",
+            "controller-application",
+            "pipeline-controller",
+            "edge-pipeline",
+            "client-edge",
+          ],
+          packets: [
+            { relation: "application-persistence", label: "OrderView", reverse: true },
+            { relation: "controller-application", label: "OrderView", reverse: true, after: 0 },
+            { relation: "pipeline-controller", label: "200", reverse: true, after: 1 },
+            { relation: "edge-pipeline", label: "200", reverse: true, after: 2 },
+            { relation: "client-edge", label: "200 OK", reverse: true, after: 3 },
+          ],
+        },
+      ],
+    },
   ],
   relatedArchitectures: [
     {

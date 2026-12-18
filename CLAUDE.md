@@ -67,6 +67,7 @@ for f in src/patterns/*/*/example.go src/architectures/*/*/example.go; do go run
 - Compile and run any C# file you touched (e.g. copy it into a scratch `dotnet new console` project as `Program.cs`). Check the output matches the comments.
 - For TS examples you touched, type-check the file on its own (`pnpm exec tsc --ignoreConfig --strict --noEmit --moduleDetection force --target es2022 --module esnext --lib es2022,dom <file>`), since `example.ts` files are excluded from the app tsconfig.
 - For UI changes, check in the browser preview: the `dev-alt` config in `.claude/launch.json` runs on port 5180. Click through the steps and tabs.
+- Before opening a PR, and before pushing fixes for review comments, go through `.claude/rules/review-checklist.md`.
 - Shut down every dev server you started (`preview_stop`) as soon as you're done with it, so a stale server doesn't hold the port for the next session or agent.
 
 ### 5. Working style

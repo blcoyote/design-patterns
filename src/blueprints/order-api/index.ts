@@ -302,9 +302,9 @@ export const blueprint: BlueprintDefinition = {
             "The handler hands the Order to the repository, which registers it with the unit of work. Nothing is written yet: commit happens once every change for this request is staged.",
           highlight: ["application", "persistence", "application-persistence"],
           packets: [{ relation: "application-persistence", label: "save (staged)" }],
-          ref: { kind: "pattern", slug: "unit-of-work", region: "commit" },
+          ref: { kind: "pattern", slug: "unit-of-work", region: "registerNew" },
           caption:
-            "From the Unit of Work example (an order, a customer and a cart tracked together): the commit step is the same idea for the new order.",
+            "From the Unit of Work example (an order, a customer and a cart tracked together): registering a new entity only tracks it; the example's commit is what writes.",
         },
         {
           title: "Outbox row written in the same transaction",

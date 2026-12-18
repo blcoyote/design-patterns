@@ -39,7 +39,7 @@ export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
             Design Patterns <span className="font-normal text-fg-muted">· interactive</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-1 sm:ml-2" aria-label="Areas">
+        <nav className="hidden items-center gap-1 sm:ml-2 lg:flex" aria-label="Areas">
           <HeaderLink to="/" active={area === "patterns"}>
             <span className="min-[400px]:hidden">Patterns</span>
             <span className="hidden min-[400px]:inline">Design patterns</span>

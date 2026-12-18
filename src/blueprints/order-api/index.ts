@@ -12,7 +12,6 @@ export const blueprint: BlueprintDefinition = {
   participants: [
     {
       id: "client",
-      kind: "client",
       label: "Client",
       role: "Outside actor",
       description: "A browser or mobile app that sends HTTP requests to the API.",
@@ -107,7 +106,6 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "payment",
-      kind: "client",
       label: "Payment service",
       role: "Outside actor",
       description: "External service that charges the customer.",
@@ -117,7 +115,6 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "shipping",
-      kind: "client",
       label: "Shipping service",
       role: "Outside actor",
       description: "External service that books delivery; also consumes order events.",
@@ -127,7 +124,6 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "broker",
-      kind: "client",
       label: "Message broker",
       role: "Outside actor",
       description: "Carries order events between services.",
@@ -303,9 +299,9 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Repository saves the order in a unit of work",
           description:
-            "The handler hands the Order to the repository, which registers it with the unit of work. Commit writes all tracked changes in one database transaction.",
+            "The handler hands the Order to the repository, which registers it with the unit of work. Nothing is written yet: commit happens once every change for this request is staged.",
           highlight: ["application", "persistence", "application-persistence"],
-          packets: [{ relation: "application-persistence", label: "save + commit" }],
+          packets: [{ relation: "application-persistence", label: "save (staged)" }],
           ref: { kind: "pattern", slug: "unit-of-work", region: "commit" },
           caption:
             "From the Unit of Work example (an order, a customer and a cart tracked together): the commit step is the same idea for the new order.",
@@ -313,9 +309,18 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Outbox row written in the same transaction",
           description:
-            "The OrderPlaced event is not published yet. It is stored as an outbox row in the same transaction as the order, so either both are saved or neither is.",
-          highlight: ["application", "async", "application-async"],
-          packets: [{ relation: "application-async", label: "OrderPlaced row" }],
+            "The OrderPlaced event is not published yet. It is staged as an outbox row next to the order, then the unit of work commits both in one database transaction, so either both are saved or neither is.",
+          highlight: [
+            "application",
+            "async",
+            "persistence",
+            "application-async",
+            "application-persistence",
+          ],
+          packets: [
+            { relation: "application-async", label: "OrderPlaced row" },
+            { relation: "application-persistence", label: "commit", after: 0 },
+          ],
           ref: { kind: "pattern", slug: "outbox", region: "placeOrder" },
           caption: "From the Outbox example (same scenario: placing an order).",
         },
@@ -416,12 +421,11 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Cache-Aside checks the cache first",
           description:
-            "The handler asks the cache for the order. This trace shows a miss: the handler then loads the order from the database and stores it in the cache. A later request for the same id would be a hit and stop at the cache.",
+            "The handler asks the cache for the order. This trace shows a miss, so the handler loads the order next and stores it in the cache. A later request for the same id would be a hit and stop at the cache.",
           highlight: ["application", "persistence", "application-persistence"],
           packets: [
             { relation: "application-persistence", label: "cache get" },
             { relation: "application-persistence", label: "miss", reverse: true, after: 0 },
-            { relation: "application-persistence", label: "load + cache set", after: 1 },
           ],
           ref: { kind: "pattern", slug: "cache-aside", region: "getProduct" },
           caption:
@@ -430,11 +434,12 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Read model returns a denormalised view",
           description:
-            "The load reads a projection: a read model kept up to date from order events, already shaped for display. The query needs no joins and does not touch the write model.",
+            "The load reads a projection: a read model kept up to date from order events, already shaped for display. The query needs no joins and does not touch the write model. The handler then puts the view in the cache.",
           highlight: ["application", "persistence", "application-persistence"],
           packets: [
             { relation: "application-persistence", label: "read view" },
             { relation: "application-persistence", label: "OrderView", reverse: true, after: 0 },
+            { relation: "application-persistence", label: "cache set", after: 1 },
           ],
           ref: { kind: "pattern", slug: "projection", region: "viewGet" },
           caption:
@@ -454,10 +459,17 @@ export const blueprint: BlueprintDefinition = {
           title: "Retry and circuit breaker guard the call",
           description:
             "The outbound call to shipping is wrapped in a retry with backoff for transient failures, inside a circuit breaker that stops calling once the service keeps failing. The read is idempotent, so retrying is safe.",
-          highlight: ["outbound", "shipping", "outbound-shipping"],
+          highlight: [
+            "application",
+            "outbound",
+            "shipping",
+            "application-outbound",
+            "outbound-shipping",
+          ],
           packets: [
             { relation: "outbound-shipping", label: "GET status" },
             { relation: "outbound-shipping", label: "status", reverse: true, after: 0 },
+            { relation: "application-outbound", label: "status", reverse: true, after: 1 },
           ],
           ref: { kind: "pattern", slug: "circuit-breaker", region: "call" },
           caption:

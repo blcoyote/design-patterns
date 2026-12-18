@@ -45,8 +45,8 @@ function PatternChips({ slugs }: { slugs: string[] }) {
   );
 }
 
-/** Outside actors (`client`) are not zones: they carry no patterns. */
-const isZone = (p: Participant) => p.kind !== "client";
+/** A zone lists its patterns; outside actors list none. */
+const isZone = (p: Participant) => (p.patterns?.length ?? 0) > 0;
 
 /** Diagram + step player on the left, "At this step" + borrowed code on the right, for one flow. */
 function FlowExplorer({
@@ -203,7 +203,9 @@ function FlowTabs({
             }}
             role="tab"
             type="button"
+            id={`flow-tab-${f.id}`}
             aria-selected={selected}
+            aria-controls="flow-panel"
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(f.id)}
             className={`rounded-control px-4 py-2 font-mono text-sm ring-1 transition focus-visible:outline-2 focus-visible:outline-focus ${
@@ -247,15 +249,23 @@ export function BlueprintPage() {
         <p className="mt-4 text-lg leading-relaxed text-fg-soft">{blueprint.intro}</p>
       </header>
 
-      {blueprint.flows.length > 0 && flow && (
-        <div className="space-y-2">
-          <FlowTabs flows={blueprint.flows} activeId={flow.id} onChange={setFlowId} />
-          <p className="text-sm text-fg-muted">{flow.summary}</p>
-        </div>
-      )}
-
       {/* keyed so step, selection and player state reset when the flow changes */}
-      <FlowExplorer key={`${blueprint.slug}:${flow?.id ?? ""}`} blueprint={blueprint} flow={flow} />
+      {flow ? (
+        <>
+          <FlowTabs flows={blueprint.flows} activeId={flow.id} onChange={setFlowId} />
+          <div
+            id="flow-panel"
+            role="tabpanel"
+            aria-labelledby={`flow-tab-${flow.id}`}
+            className="space-y-8"
+          >
+            <p className="-mt-6 text-sm text-fg-muted">{flow.summary}</p>
+            <FlowExplorer key={`${blueprint.slug}:${flow.id}`} blueprint={blueprint} flow={flow} />
+          </div>
+        </>
+      ) : (
+        <FlowExplorer key={blueprint.slug} blueprint={blueprint} flow={flow} />
+      )}
 
       <Section title="Zone map">
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

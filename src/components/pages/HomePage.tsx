@@ -8,6 +8,7 @@ import { UsedBadge } from "@/components/content/UsedInThisSite";
 import { Seo } from "@/components/content/Seo";
 import { homeSeoPage } from "@/lib/seoPages";
 import { alpha } from "@/theme/alpha";
+import { blueprints } from "@/blueprints/registry";
 import { comparisons } from "@/comparisons/registry";
 import { categories, categoryOrder } from "@/patterns/categories";
 import { patterns } from "@/patterns/registry";
@@ -82,6 +83,17 @@ export function HomePage() {
             title="Which pattern"
             highlight="fits my problem?"
             description="See how similar patterns differ, then try a short scenario to find the best fit."
+          />
+        )}
+
+        {blueprints.length > 0 && (
+          <AreaTeaserCard
+            to="/blueprints"
+            variant="blueprint"
+            eyebrow="// patterns in a real application"
+            title="See patterns in"
+            highlight="example applications"
+            description="Annotated blueprints show which design and architectural patterns sit where, and trace a request through them."
           />
         )}
       </div>

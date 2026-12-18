@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
+import type { BlueprintDefinition } from "@/types/blueprint";
 import {
   architecturesUsedBy,
+  blueprintsReferencing,
+  blueprintsUsing,
+  blueprintsUsingArchitecture,
   architecturesUsing,
   designPatternsUsedBy,
   patternsReferencedByArchitectures,
   resolveArchitecture,
+  resolveBlueprint,
   resolvePattern,
   resolveSubject,
 } from "./crossRefs";
@@ -100,5 +105,73 @@ describe("crossRefs", () => {
   it("resolveSubject returns undefined for an unknown slug", () => {
     expect(resolveSubject({ kind: "pattern", slug: "does-not-exist" })).toBeUndefined();
     expect(resolveSubject({ kind: "architecture", slug: "does-not-exist" })).toBeUndefined();
+  });
+
+  describe("blueprint back-links", () => {
+    const step = { title: "s", description: "d", highlight: [] };
+    const bp = (slug: string, over: Partial<BlueprintDefinition>): BlueprintDefinition => ({
+      slug,
+      name: slug,
+      order: 0,
+      summary: `${slug} summary`,
+      intro: "",
+      participants: [],
+      relations: [],
+      flows: [],
+      relatedArchitectures: [],
+      placementNote: "",
+      ...over,
+    });
+    const zone = { id: "z", label: "Service layer", role: "", description: "", x: 0, y: 0 };
+    const list = [
+      bp("by-zone", { participants: [{ ...zone, patterns: ["strategy"] }] }),
+      bp("by-ref", {
+        flows: [
+          {
+            id: "f",
+            title: "F",
+            summary: "",
+            steps: [{ ...step, ref: { kind: "pattern", slug: "strategy", region: "r" } }],
+          },
+        ],
+      }),
+      bp("by-arch", {
+        relatedArchitectures: [{ slug: "hexagonal", why: "ports" }],
+        flows: [
+          {
+            id: "f",
+            title: "F",
+            summary: "",
+            steps: [{ ...step, ref: { kind: "architecture", slug: "cqrs", region: "r" } }],
+          },
+        ],
+      }),
+    ];
+
+    it("matches pattern slugs by zone patterns and by pattern step refs only", () => {
+      expect(blueprintsReferencing(list, "pattern", "strategy").map((b) => b.slug)).toEqual([
+        "by-zone",
+        "by-ref",
+      ]);
+      expect(blueprintsReferencing(list, "pattern", "cqrs")).toEqual([]);
+    });
+
+    it("matches architecture slugs by relatedArchitectures and by architecture step refs", () => {
+      expect(blueprintsReferencing(list, "architecture", "hexagonal").map((b) => b.slug)).toEqual([
+        "by-arch",
+      ]);
+      expect(blueprintsReferencing(list, "architecture", "cqrs").map((b) => b.slug)).toEqual([
+        "by-arch",
+      ]);
+    });
+
+    it("blueprintsUsing / blueprintsUsingArchitecture are empty while no blueprint uses the slug", () => {
+      expect(blueprintsUsing("no-such-pattern")).toEqual([]);
+      expect(blueprintsUsingArchitecture("no-such-architecture")).toEqual([]);
+    });
+
+    it("resolveBlueprint returns undefined for an unknown slug", () => {
+      expect(resolveBlueprint("no-such-blueprint")).toBeUndefined();
+    });
   });
 });

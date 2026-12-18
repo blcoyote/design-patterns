@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 const ACCENT_CLASS = {
   architecture: "bg-paradigm-both/10",
   comparison: "bg-compare/10",
+  blueprint: "bg-blueprint/10",
 } as const;
 
 export function AreaTeaserCard({

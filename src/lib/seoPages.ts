@@ -1,7 +1,9 @@
+import { blueprints } from "@/blueprints/registry";
 import { architectures } from "@/architectures/registry";
 import { comparisons } from "@/comparisons/registry";
 import { patterns } from "@/patterns/registry";
 import type { ArchitectureDefinition } from "@/types/architecture";
+import type { BlueprintDefinition } from "@/types/blueprint";
 import type { ComparisonDefinition } from "@/types/comparison";
 import type { PatternDefinition } from "@/types/pattern";
 
@@ -36,6 +38,14 @@ export const comparisonIndexSeoPage: SharePage = {
     "Compare similar software design and architecture patterns side by side, see when to choose each, and test your decision with a scenario.",
   route: "/compare",
   sharePath: "/share/comparisons.html",
+};
+
+export const blueprintIndexSeoPage: SharePage = {
+  title: "Application Blueprints",
+  description:
+    "Annotated example applications showing where design and architectural patterns sit, with a request traced through them step by step.",
+  route: "/blueprints",
+  sharePath: "/share/blueprints.html",
 };
 
 export const notFoundSeoPage: SharePage = {
@@ -78,12 +88,25 @@ export function comparisonSeoPage(
   };
 }
 
+export function blueprintSeoPage(
+  blueprint: Pick<BlueprintDefinition, "slug" | "name" | "summary">,
+): SharePage {
+  return {
+    title: `${blueprint.name} Blueprint`,
+    description: blueprint.summary,
+    route: `/blueprints/${blueprint.slug}`,
+    sharePath: `/share/blueprints/${blueprint.slug}.html`,
+  };
+}
+
 export const seoSharePages: SharePage[] = [
   homeSeoPage,
   architectureIndexSeoPage,
   comparisonIndexSeoPage,
+  blueprintIndexSeoPage,
   notFoundSeoPage,
   ...patterns.map(patternSeoPage),
   ...architectures.map(architectureSeoPage),
   ...comparisons.map(comparisonSeoPage),
+  ...blueprints.map(blueprintSeoPage),
 ];

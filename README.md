@@ -78,6 +78,11 @@ src/
     validate.ts              # validateComparison — takes a subject resolver, never imports a registry
     <slug>/index.ts          # one folder per comparison; no example.ts/.cs/.py of its own
     _template/               # copy me to add a comparison (ignored by the registry)
+  blueprints/
+    registry.ts              # auto-discovers every src/blueprints/*/index.ts (one level deep)
+    validate.ts              # validateBlueprint — takes resolvers, never imports a pattern/architecture registry
+    <slug>/index.ts          # one folder per blueprint; no example.ts/.cs/.py/.go of its own
+    _template/               # copy me to add a blueprint (ignored by the registry)
   components/
     viz/                     # Diagram, DiagramNode, DiagramEdge, Packet, StepPlayer, DetailPanel, PatternExplorer
     viz/BoundedContextUnderlay.tsx # dashed regions (with optional inner regions and seams) derived from participant positions
@@ -288,6 +293,32 @@ way `DetailPanel` takes a `resolvePattern` prop — `src/lib/crossRefs.ts` stays
 
 That's it: the sidebar (under `/compare*`), the comparison index, the route (`#/compare/<slug>`) and any "Often
 confused with…" box on the subjects' own pages pick it up automatically.
+
+## Blueprints (annotated example applications)
+
+A fourth area, **Blueprints**, shows a whole example application (e.g. the Order API) as zones and arrows, and traces
+requests through it as flows. Which patterns sit in which zone is the point.
+
+A blueprint is pure data (`BlueprintDefinition`, `src/types/blueprint.ts`) and has no code of its own. Each flow step
+can carry a `ref` of `{ kind, slug, region }` that borrows a code region from an existing pattern or architecture
+example; the reference is resolved through `crossRefs.ts`'s `resolveSubject`, so `blueprints/registry.ts` never imports
+either registry. Pattern pages show a derived back-link to every blueprint that lists them in a zone's `patterns` or
+borrows their code in a flow step's `ref` (architecture pages likewise, from `relatedArchitectures` or a `ref`) — the
+pattern data never declares it.
+
+### Adding a blueprint
+
+1. Copy `src/blueprints/_template/` to `src/blueprints/<slug>/` and set `slug` to the folder name.
+2. Describe the application as `participants` (zones and outside actors) and `relations`. Name the patterns a zone is
+   built with in `Participant.patterns`; they render as "Built with" chips.
+3. Write `flows`, one per request. Point each step's `ref` at an existing region id; `pnpm test` checks that the
+   subject resolves and the region exists in every language.
+4. The borrowed example usually has another scenario (Strategy is route planning, not pricing). Add a `caption` that
+   names the example's real scenario and what it stands for here; never describe the borrowed code as if it were
+   the blueprint's own.
+5. Fill in `relatedArchitectures` and `placementNote`, then run `pnpm test`.
+
+That's it: the blueprint index, the route and the back-links on each pattern's page pick it up automatically.
 
 ## Theming
 

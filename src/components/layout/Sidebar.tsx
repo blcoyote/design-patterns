@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { blueprints } from "@/blueprints/registry";
 import { byParadigm } from "@/architectures/registry";
 import { paradigms } from "@/architectures/paradigms";
 import { UsedBadge } from "@/components/content/UsedInThisSite";
@@ -40,14 +41,26 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     (c) => !q || c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q),
   );
 
+  const filteredBlueprints = blueprints.filter(
+    (b) => !q || b.name.toLowerCase().includes(q) || b.summary.toLowerCase().includes(q),
+  );
+
   const empty =
     area === "architecture"
       ? architectureGroups.length === 0
       : area === "compare"
         ? filteredComparisons.length === 0
-        : patternGroups.length === 0;
+        : area === "blueprints"
+          ? filteredBlueprints.length === 0
+          : patternGroups.length === 0;
   const emptyLabel =
-    area === "architecture" ? "architectures" : area === "compare" ? "comparisons" : "patterns";
+    area === "architecture"
+      ? "architectures"
+      : area === "compare"
+        ? "comparisons"
+        : area === "blueprints"
+          ? "blueprints"
+          : "patterns";
 
   return (
     <>
@@ -112,6 +125,20 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </nav>
         )}
 
+        {area === "blueprints" && (
+          <nav className="mt-6" aria-label="Blueprints">
+            <ul className="space-y-0.5">
+              {filteredBlueprints.map((b) => (
+                <li key={b.slug}>
+                  <SidebarItem to={`/blueprints/${b.slug}`} onSelect={onClose}>
+                    {b.name}
+                  </SidebarItem>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
         {area === "patterns" && (
           <nav className="mt-6 space-y-6" aria-label="Patterns">
             {patternGroups.map(({ category, patterns }) => (
@@ -169,6 +196,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               className="flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
             >
               Which should I choose? →
+            </Link>
+          )}
+          {area !== "blueprints" && (
+            <Link
+              to="/blueprints"
+              onClick={onClose}
+              className="flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
+            >
+              Blueprints →
             </Link>
           )}
           <a

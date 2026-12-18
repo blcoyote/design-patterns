@@ -37,6 +37,13 @@ Description text in `index.ts` must hold for every tab: name all four mechanisms
 - Colour lives only in `src/theme/tokens.css`. Use token utilities (`bg-surface`, `text-fg-muted`), `"var(--color-...)"` in code and `alpha(color, pct)` for transparency. Flag any hex, `rgb()` or Tailwind palette class outside `src/theme/`.
 - Do not bypass the type checker: no `as unknown as T`, `any`, `@ts-ignore` or `@ts-expect-error` to silence an error. Fix the type contract or narrow with a runtime check.
 - Diagram scenes animate packets through the shared timing (`packetSpeed`, `PacketLayer`, `after`), never hand-rolled delays.
+- Comparisons (`src/comparisons/`) and blueprints (`src/blueprints/`) have no code of their own: they borrow `{ kind, slug, region }` refs and step indices from existing patterns and architectures. Flag a ref whose region does not contain what the step text describes, and a blueprint step `caption` that does not match the borrowed example's real scenario.
+- Validators for a new content type should enforce the same guards as the existing ones in `src/patterns/validate.ts` (unique ids, integer in-range indices, references that exist).
+
+## UI changes
+
+- Interactive widgets need the complete ARIA pattern (for example tab, tabpanel, `aria-selected`, `aria-controls`) and keyboard support.
+- Layout must not overflow horizontally at phone widths (320px and up).
 
 ## Verification the author should have run
 
@@ -45,6 +52,8 @@ Description text in `index.ts` must hold for every tab: name all four mechanisms
 ## Review style
 
 Prefer a few comments that point at a concrete wrong claim, a mismatch between tabs, or a behaviour the code does not have. Skip nitpicks on wording that is correct.
+
+Raise every finding you have in the first review of a PR rather than spreading them across rounds. On later pushes, review the new commits; do not re-raise a thread the author answered with a reasoned reply unless the code changed. Label minor issues as such, since the author may answer them with a reply instead of a commit.
 
 ## Issue tracking
 

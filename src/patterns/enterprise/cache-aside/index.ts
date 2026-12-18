@@ -50,7 +50,7 @@ export const pattern: PatternDefinition = {
       role: "Client",
       kind: "client",
       x: 90,
-      y: 230,
+      y: 350,
       description:
         "Calls ProductService.getProduct(id) and updateProduct(id, price). It never talks to Cache or ProductDatabase directly, and never checks which one answered.",
     },
@@ -92,8 +92,8 @@ export const pattern: PatternDefinition = {
       label: "Clock",
       role: "Injected fake clock",
       kind: "object",
-      x: 350,
-      y: 400,
+      x: 200,
+      y: 70,
       width: 150,
       description:
         "An integer nowMs that only moves when the usage code calls advance() — never real time. Cache reads it to stamp and check expiry; the usage code advances it directly to simulate the TTL elapsing.",

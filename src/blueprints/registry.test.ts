@@ -112,6 +112,8 @@ describe("validateBlueprint", () => {
   it("flags unknown packet relations and bad `after`", () => {
     expect(errorsOf(withStep({ packets: [{ relation: "ghost" }] }))).toContain('"ghost"');
     expect(errorsOf(withStep({ packets: [{ relation: "a-b", after: 0 }] }))).toContain("after");
+    const fractional = { packets: [{ relation: "a-b" }, { relation: "a-b", after: 0.5 }] };
+    expect(errorsOf(withStep(fractional))).toContain("after");
   });
 
   it("flags empty flows and duplicate flow ids", () => {

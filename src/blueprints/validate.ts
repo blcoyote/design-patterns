@@ -63,7 +63,10 @@ export function validateBlueprint(b: BlueprintDefinition, r: BlueprintResolvers)
       (step.packets ?? []).forEach((pk, j) => {
         if (!relationIds.has(pk.relation))
           errors.push(`${where}: packet ${j} relation "${pk.relation}" does not exist`);
-        if (pk.after !== undefined && !(pk.after >= 0 && pk.after < j))
+        if (
+          pk.after !== undefined &&
+          !(Number.isInteger(pk.after) && pk.after >= 0 && pk.after < j)
+        )
           errors.push(
             `${where}: packet ${j} has invalid after ${pk.after} (must be an earlier packet)`,
           );

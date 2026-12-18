@@ -57,4 +57,4 @@ Raise every finding you have in the first review of a PR rather than spreading t
 
 ## Issue tracking
 
-This repo uses **bd (beads)** for issue tracking — see `CLAUDE.md` → "Beads issue tracking" / "Beads Issue Tracker" for the full workflow. Run `bd prime` for command reference. Use `bd ready`, `bd show <id>`, `bd update <id> --claim`, and `bd close <id>` instead of markdown TODO lists.
+Issues are tracked in **bd (beads)**, which is not installed for Copilot. Do not run `bd` or add markdown TODO lists; list any follow-up work in the PR description or a review comment instead.

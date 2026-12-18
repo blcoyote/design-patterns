@@ -141,7 +141,9 @@ export function blueprintsReferencing(
 function blueprintRefs(kind: SubjectRef["kind"], slug: string): ResolvedRef[] {
   return blueprintsReferencing(blueprints, kind, slug).map((b) => {
     const zones = b.participants.filter((p) => p.patterns?.includes(slug)).map((p) => p.label);
-    return { ...toLink(b), why: zones.length ? `Used in: ${zones.join(", ")}` : b.summary };
+    const related = kind === "architecture" && b.relatedArchitectures.find((r) => r.slug === slug);
+    const why = related ? related.why : zones.length ? `Used in: ${zones.join(", ")}` : b.summary;
+    return { ...toLink(b), why };
   });
 }
 

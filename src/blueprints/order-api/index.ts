@@ -12,6 +12,7 @@ export const blueprint: BlueprintDefinition = {
   participants: [
     {
       id: "client",
+      kind: "client",
       label: "Client",
       role: "Outside actor",
       description: "A browser or mobile app that sends HTTP requests to the API.",
@@ -106,6 +107,7 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "payment",
+      kind: "client",
       label: "Payment service",
       role: "Outside actor",
       description: "External service that charges the customer.",
@@ -115,6 +117,7 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "shipping",
+      kind: "client",
       label: "Shipping service",
       role: "Outside actor",
       description: "External service that books delivery; also consumes order events.",
@@ -124,6 +127,7 @@ export const blueprint: BlueprintDefinition = {
     },
     {
       id: "broker",
+      kind: "client",
       label: "Message broker",
       role: "Outside actor",
       description: "Carries order events between services.",
@@ -464,24 +468,21 @@ export const blueprint: BlueprintDefinition = {
           description:
             "The order view, with shipping status if available, travels back up: application, controller (which maps it to a response DTO), pipeline and edge, where the BFF shapes it for this client.",
           highlight: [
-            "persistence",
             "application",
             "controller",
             "pipeline",
             "edge",
             "client",
-            "application-persistence",
             "controller-application",
             "pipeline-controller",
             "edge-pipeline",
             "client-edge",
           ],
           packets: [
-            { relation: "application-persistence", label: "OrderView", reverse: true },
-            { relation: "controller-application", label: "OrderView", reverse: true, after: 0 },
-            { relation: "pipeline-controller", label: "200", reverse: true, after: 1 },
-            { relation: "edge-pipeline", label: "200", reverse: true, after: 2 },
-            { relation: "client-edge", label: "200 OK", reverse: true, after: 3 },
+            { relation: "controller-application", label: "OrderView", reverse: true },
+            { relation: "pipeline-controller", label: "200", reverse: true, after: 0 },
+            { relation: "edge-pipeline", label: "200", reverse: true, after: 1 },
+            { relation: "client-edge", label: "200 OK", reverse: true, after: 2 },
           ],
         },
       ],

@@ -15,6 +15,7 @@ const modules = import.meta.glob<{ blueprint: BlueprintDefinition }>(
 
 describe("blueprint registry", () => {
   it("every blueprint lives at ./<slug>/index.ts", () => {
+    expect(blueprints.length).toBeGreaterThan(0);
     expect(Object.keys(modules).length).toBe(blueprints.length);
     for (const [path, mod] of Object.entries(modules)) {
       expect(path).toBe(`./${mod.blueprint.slug}/index.ts`);

@@ -8,7 +8,7 @@ export const blueprint: BlueprintDefinition = {
     "An HTTP service that takes and serves orders, built hexagonally: see which patterns usually sit where.",
   intro:
     "An HTTP service that takes and serves orders, built hexagonally: driving adapters on the left call the core, and the core talks to driven adapters on the right. Follow a request from the client through the zones and see which patterns usually sit where. Placement shifts under other structures such as layered or vertical slice.",
-  viewBox: "0 80 1000 450",
+  viewBox: "0 80 1000 460",
   participants: [
     {
       id: "client",
@@ -138,7 +138,6 @@ export const blueprint: BlueprintDefinition = {
       from: "client",
       to: "edge",
       type: "calls",
-      label: "HTTP",
       description: "The client sends an HTTP request.",
     },
     {
@@ -213,7 +212,6 @@ export const blueprint: BlueprintDefinition = {
       from: "async",
       to: "broker",
       type: "notifies",
-      label: "relay",
       description: "The outbox relay publishes stored events to the broker.",
     },
     {
@@ -221,7 +219,6 @@ export const blueprint: BlueprintDefinition = {
       from: "broker",
       to: "shipping",
       type: "notifies",
-      label: "inbox",
       description: "The broker delivers events to the shipping service's inbox consumer.",
       bend: -30,
     },

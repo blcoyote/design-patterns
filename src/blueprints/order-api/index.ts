@@ -228,7 +228,7 @@ export const blueprint: BlueprintDefinition = {
       id: "place-order",
       title: "POST /orders",
       summary:
-        "A client places an order: through the edge and middleware, mapped to a command, run by the core, saved with an outbox row in one transaction, answered with 201, then published asynchronously to the shipping service.",
+        "A client places an order: through the edge and middleware, mapped to a command, run by the core, charged through the payment adapter, saved with an outbox row in one transaction, answered with 201, then published asynchronously to the shipping service.",
       steps: [
         {
           title: "Request reaches the edge",
@@ -292,6 +292,27 @@ export const blueprint: BlueprintDefinition = {
           ref: { kind: "pattern", slug: "strategy", region: "routeStrategy" },
           caption:
             "From the Strategy example (route planning): in the Order API the interchangeable algorithm is pricing. The Draft to Placed change is the State pattern.",
+        },
+        {
+          title: "Payment is charged through the outbound adapter",
+          description:
+            "With the total known, the handler charges the customer through a payment port. The outbound adapter implements that port and converts the call into the payment provider's own API, so the provider's types never reach the application. The charge happens before the transaction commits, so if the commit then fails, the charge must be refunded: a compensating action, as in the Saga pattern.",
+          highlight: [
+            "application",
+            "outbound",
+            "payment",
+            "application-outbound",
+            "outbound-payment",
+          ],
+          packets: [
+            { relation: "application-outbound", label: "charge(total)" },
+            { relation: "outbound-payment", label: "chargeCents", after: 0 },
+            { relation: "outbound-payment", label: "ok", reverse: true, after: 1 },
+            { relation: "application-outbound", label: "charged", reverse: true, after: 2 },
+          ],
+          ref: { kind: "pattern", slug: "adapter", region: "charge" },
+          caption:
+            "From the Adapter example (a checkout charging through a legacy payment gateway that takes cents): the same role, here the Order API's payment adapter.",
         },
         {
           title: "Repository saves the order in a unit of work",

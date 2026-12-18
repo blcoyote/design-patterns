@@ -4,7 +4,8 @@ Run this before opening a PR and before pushing a fix for review findings. Each 
 
 ## 1. Does the example do what it says?
 
-- Walk every flow or step against the pattern it teaches, not just against the code. Ask whether a practitioner would call it correct: is the outbox write in the same transaction as the business write? Does cache-aside load exactly once on a miss? Does every call that expects an answer get a return hop?
+- Walk every flow or step against the pattern it teaches, not just against the code. Ask whether a practitioner would call it correct: is the outbox write in the same transaction as the business write? Does one request load at most once on a cache-aside miss (concurrent misses may each load unless the code coalesces them)? Does every call that expects an answer get a return hop?
+- The diagram and the steps tell the same story. Each step's highlights and packets show exactly the calls its text describes, in the order the text gives. Every node and edge the diagram draws, or that a description says is called, is used by at least one step. For example, the Order API drew an edge to a payment service that no step ever called.
 - Check that each borrowed or referenced region contains the exact code the step text describes, not just a neighbouring part of the same pattern.
 
 ## 2. Does new code match its sibling?

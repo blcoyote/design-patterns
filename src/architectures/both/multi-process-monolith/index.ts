@@ -112,7 +112,7 @@ export const architecture: ArchitectureDefinition = {
       },
       {
         slug: "inbox",
-        why: "Real queues deliver at least once, so a worker may receive the same send-receipt job twice and send two receipts. This example's in-memory queue never redelivers and has no guard; an inbox, or a handler that skips orders already receipted, makes reprocessing safe.",
+        why: "Real queues deliver at least once, so a worker may receive the same send-receipt job twice and send two receipts. This example's in-memory queue never redelivers and has no guard. An inbox, or a handler that skips orders already receipted, stops a redelivered job from running twice once its first run was recorded. Neither covers a crash after the mail is sent but before the status is saved: only a mail provider that accepts a stable idempotency key, such as the order id, prevents that second receipt.",
       },
       {
         slug: "retry",
@@ -382,7 +382,7 @@ export const architecture: ArchitectureDefinition = {
     {
       title: "The API root wires only the API",
       description:
-        "startApi creates PlaceOrderService with the repository and the queue, and wraps it in an OrdersHttpHandler, which it returns. It creates no consumer and never touches the mailer, so the API process holds only the code it needs for requests.",
+        "startApi creates PlaceOrderService with the repository and the queue, and wraps it in an OrdersHttpHandler, which it returns. It creates no consumer and never touches the mailer, so the API process's object graph holds only what requests need. The worker's classes are still part of the build; this root just never creates them.",
       highlight: ["apiRoot", "createHandler", "httpAdapter", "placeOrder", "orders", "queue"],
       packets: [{ relation: "createHandler" }],
       notes: { apiRoot: "no consumer" },
@@ -465,7 +465,7 @@ export const architecture: ArchitectureDefinition = {
     {
       title: "Same core, scaled separately",
       description:
-        "Both roles loaded the same Order class, the same OrderRepository port and the same use cases, so the API and the worker cannot disagree about an order: the usage code reads order-1 back as receipted. Because they are separate processes, you can run two API instances and five workers from one image, and restart the workers without touching the API.",
+        "Both roles use the same Order class, OrderRepository port and use cases, so they agree on the rules: what an order is and what receipted means. Sharing classes does not share state, though. The roles agree on order-1's state only because both read and write it through the repository: the worker saved it as receipted, and the usage code reads it back from there. In production, where the roles run as separate processes over an external database, you can run two API instances and five workers from one image and restart the workers without touching the API.",
       highlight: ["placeOrder", "sendReceipt", "orders"],
       code: "order",
     },

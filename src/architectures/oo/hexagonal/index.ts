@@ -149,6 +149,10 @@ export const architecture: ArchitectureDefinition = {
         slug: "microkernel",
         why: "Both put a stable core behind interfaces it owns, but Microkernel adds a registry of extension points that plug-ins fill. A hexagon's adapters (Postgres, in-memory) are chosen at wiring time and connect a technology. Microkernel's plug-ins (ca-rules, ny-rules) add business rules, are version-checked by the core, and can be installed while it runs. This example has no registry or version check: PlaceOrderService is given its adapter once, at construction.",
       },
+      {
+        slug: "multi-process-monolith",
+        why: "A second process type is just another driving adapter with its own composition root. On the Multi-Process Monolith page one codebase starts as an API, whose root wires an HTTP handler, and as a worker, whose root wires a queue consumer; both call use cases in the same core through the ports it owns.",
+      },
     ],
   },
 

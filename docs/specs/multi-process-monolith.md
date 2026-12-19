@@ -2,6 +2,8 @@
 
 Beads issue: `blcoyote-ideal-train-wq1`
 
+> **Implemented.** The page in `src/architectures/both/multi-process-monolith/` is the source of truth. Where it differs from this spec: the diagram uses a 1000 × 480 viewBox with the client and JobQueue below the process regions; step 3 also shows `nextId()`; step 5 ends with a final `dequeue()` that finds the queue empty; OrderRepository and Mailer carry no step badges (they would cover the incoming arrowheads); the enqueue log line is printed by the HTTP handler.
+
 ## Goal
 
 Add an architecture page that answers "how do I build an API and a background worker from the same codebase?". The page teaches one codebase that is started as different **process types** (roles). Each role has its own **composition root**, which wires only that role's driving adapters onto a **shared application core**.

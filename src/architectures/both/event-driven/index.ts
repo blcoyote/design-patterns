@@ -184,6 +184,10 @@ export const architecture: ArchitectureDefinition = {
         slug: "space-based",
         why: "A queue that is drained into a store later is a small piece of the same idea. On the Space-Based page DataPump is an in-memory first in first out queue of SeatWrite values that DataWriter.drain empties, as EventBroker.drain empties its queue here. It has one consumer, the writer, and no topics, and its units are kept alike by DataGrid.replicate calling each member directly, so it is a queue and not a broker like EventBroker. Its job is to keep the database out of the request path, not to let producers and consumers stay unaware of each other.",
       },
+      {
+        slug: "multi-process-monolith",
+        why: "Producer and consumer can live in one codebase as two process types. On the Multi-Process Monolith page the API enqueues a send-receipt job and a worker started from the same build consumes it later. Its JobQueue has no topics and one kind of consumer, and the job is a command for the worker rather than an event others react to.",
+      },
     ],
   },
 

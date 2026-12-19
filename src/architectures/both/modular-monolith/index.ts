@@ -134,6 +134,10 @@ export const architecture: ArchitectureDefinition = {
         slug: "microkernel",
         why: "A module is a natural home for the Microkernel shape. Ordering could be a small core that takes its region-specific rules as plug-ins, installed through a versioned contract it checks, as ClaimsCore does with apiVersion. This example has no plug-ins: every module is started by the ModuleHost, and the host checks only declared dependencies, not versions.",
       },
+      {
+        slug: "multi-process-monolith",
+        why: "The single deployable can still be started as more than one process type. The Multi-Process Monolith page runs one build as an API and as a worker, each with its own composition root over the same core. This example starts every module in one process; the same build could also start as a worker whose ModuleHost registers only the modules that handle jobs.",
+      },
     ],
   },
 

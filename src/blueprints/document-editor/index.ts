@@ -525,7 +525,7 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "A visitor walks the document",
           description:
-            "The host walks the element tree with a visitor and gathers what the exporter will format. A new export format needs a new visitor, never a change to the element classes.",
+            "The host walks the element tree with a visitor and gathers what the exporter will format. A new export format reuses this visitor and only adds a plugin; a new visitor is for a new kind of walk over the tree, such as a word count. Neither touches the element classes.",
           highlight: ["exporters", "model", "exporters-model"],
           packets: [
             { relation: "exporters-model", label: "accept(visitor)" },

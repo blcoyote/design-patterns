@@ -249,7 +249,7 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Saga step 1: reserve stock",
           description:
-            "The order service orchestrates the saga. It calls inventory to reserve the stock, through the sidecar, and only once reserve has succeeded does it queue release as the compensation. The sidecar must not blindly retry this call: reserving is not idempotent, unlike the stock GET.",
+            "The order service orchestrates the saga. It calls inventory to reserve the stock, through the sidecar, and only once reserve has succeeded does it queue release as the compensation. The sidecar must not blindly retry this call: a GET is always safe to repeat, but a reserve only is if inventory treats it as idempotent. The example's does, keying the hold by order id, so a repeat adds no second hold.",
           highlight: ["orders", "sidecar", "inventory", "orders-sidecar", "sidecar-inventory"],
           packets: [
             { relation: "orders-sidecar", label: "reserve" },
@@ -322,7 +322,7 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Read model's inbox drops a duplicate",
           description:
-            "The broker may deliver the same event twice. The read side records each message id in an inbox and ignores one it has already processed, so the event is handled once.",
+            "The broker may deliver the same event twice. The read side records each message id in an inbox and ignores one it has already processed, so the event is handled once. The id is written in the same transaction as the view update of the next step, so a crash cannot record one without the other.",
           highlight: ["broker", "readModel", "broker-readModel"],
           packets: [
             { relation: "broker-readModel", label: "OrderPlaced" },
@@ -335,7 +335,7 @@ export const blueprint: BlueprintDefinition = {
         {
           title: "Projection updates the status view",
           description:
-            "The first delivery is folded into the denormalised view that status queries read. The view also keeps a checkpoint: an event at or below it was already applied and changes nothing, so a redelivery that got past the inbox would still do no harm.",
+            "The first delivery is folded into the denormalised view that status queries read. The view also keeps a checkpoint, the position of the last event it applied. That only guards against replays if events are applied one at a time in position order, as in the example; with unordered delivery the inbox's per-message check is what prevents duplicates.",
           highlight: ["readModel"],
           ref: { kind: "pattern", slug: "projection", region: "viewApply" },
           caption:
@@ -347,7 +347,7 @@ export const blueprint: BlueprintDefinition = {
       id: "payment-declined",
       title: "POST /checkout (card declined)",
       summary:
-        "The card is declined: the saga undoes the stock reservation in reverse order, shipping is never called, nothing reaches the outbox, the client gets an error, and repeated payment failures trip a circuit breaker in the sidecar.",
+        "The card is declined: the saga undoes the stock reservation in reverse order, shipping is never called, nothing reaches the outbox, the client gets an error. Separately, if the payment service itself keeps failing, a circuit breaker in the sidecar trips.",
       steps: [
         {
           title: "Request reaches the order service",
@@ -418,9 +418,9 @@ export const blueprint: BlueprintDefinition = {
           ],
         },
         {
-          title: "Repeated failures open the circuit breaker",
+          title: "Payment outages open the circuit breaker",
           description:
-            "If payment keeps failing, a circuit breaker in the sidecar trips. While it is open and its cooldown has not elapsed, a later charge fails fast: the sidecar answers at once and payment is never called.",
+            "A declined card is a valid answer and must not count as a failure. If the payment service itself keeps failing, with timeouts or server errors, a circuit breaker in the sidecar trips. While it is open and its cooldown has not elapsed, a later charge fails fast: the sidecar answers at once and payment is never called.",
           highlight: ["orders", "sidecar", "orders-sidecar"],
           packets: [
             { relation: "orders-sidecar", label: "charge" },
